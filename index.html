@@ -115,7 +115,7 @@ nav button .i{display:flex}nav button{font-family:var(--bf);font-weight:500}
 .gcard{border-radius:14px;background:var(--card)}.gcard:nth-child(odd){transform:rotate(-.3deg)}.gcard:nth-child(even){transform:rotate(.3deg)}.gcard h3{margin:2px 0;font-size:19px}
 .ph:has(img)::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,252,235,.32),transparent 55%),radial-gradient(circle at 50% 50%,transparent 52%,rgba(40,20,0,.4))}
 .ph img{filter:contrast(1.18) saturate(1.25) sepia(.14) brightness(1.06)}
-.phlabel{position:absolute;left:8px;bottom:8px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff;padding:3px 6px;z-index:2}
+.ph{position:relative}.gallery .ph:only-child{flex-basis:100%}.phlabel{position:absolute;left:8px;bottom:8px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff;padding:3px 6px;z-index:2}
 .portrait{width:78px;height:96px;border-radius:999px 999px 10px 10px;flex:none;overflow:hidden;background:var(--plum);display:flex;align-items:center;justify-content:center;font:italic 700 38px var(--hf);color:var(--ink);position:relative}
 .portrait img{width:100%;height:100%;object-fit:cover;filter:contrast(1.18) saturate(1.25) sepia(.14) brightness(1.06)}
 .stamp{background:var(--tomato);border-radius:3px;font-family:var(--mono);letter-spacing:.1em}
@@ -183,7 +183,7 @@ const pic=(g,i=0)=>g.photos&&g.photos[i]?`<img src="${g.photos[i]}" alt="">`:art
 function resize(file,max=900){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=fr.result};fr.readAsDataURL(file)})}
 
 /* ============ data ============ */
-const KEY='wonky-demo-v1';
+const KEY='wonky-demo-v2';
 function seed(){
   const now=Date.now(),H=36e5;
   const G=(id,name,host,suburb,addr,tags,blurb,story,see,hours,openNow=false,status='live')=>({id,name,host,suburb,addr,lat:SUBURB[suburb][0]+(Math.random()-.5)*.02,lng:SUBURB[suburb][1]+(Math.random()-.5)*.02,tags,blurb,story,see,hours,openNow,status,photos:[]});
@@ -204,6 +204,7 @@ function seed(){
   const checkins=[];
   gardens.filter(g=>g.status==='live').forEach((g,gi)=>{const n=[14,9,12,5,11,7,8,10,4,6][gi];for(let k=0;k<n;k++)checkins.push({id:uid('c'),gid:g.id,name:names[(k+gi)%names.length],email:'',t:now-(k*2+gi)*H*1.3,by:k%4?'guest':'host'})});
   checkins.push({id:uid('c'),gid:'g3',name:'You (demo guest)',email:'',t:now-26*H,by:'guest',me:true},{id:uid('c'),gid:'g5',name:'You (demo guest)',email:'',t:now-22*H,by:'guest',me:true});
+  gardens.forEach(g=>{if(/^g[1-9]$/.test(g.id))g.photos=['photos/'+g.id+'.jpg']});
   return {gardens,checkins,
     nominations:[
      {id:'n1',garden:'The very green house on Dillons Point Rd',suburb:'Blenheim',why:'Every inch is edible, including the verge. The owner leaves boxes of lemons out for people.',by:'Nina',contact:'nina@example.com',tell:true,status:'new',t:now-30*H,tags:['F']},
@@ -269,7 +270,7 @@ V.guest.gardens=()=>{
 function guestDetail(g){
   const a=avg(g.id),c=mine(g.id);
   return `<button class="link" data-act="back">← All gardens</button>
-  <div class="gallery">${[0,1,2].map(i=>`<div class="ph">${pic(g,i)}${g.photos&&g.photos[i]?'':'<span class="phlabel">Photo goes here</span>'}</div>`).join('')}</div>
+  <div class="gallery" style="${g.photos&&g.photos.length===1?'margin:0':''}">${(g.photos&&g.photos.length?g.photos:[0,1,2]).map((_,i)=>`<div class="ph">${pic(g,i)}${g.photos&&g.photos[i]?'':'<span class="phlabel">Photo goes here</span>'}</div>`).join('')}</div>
   <div><div class="row">${chips(g)}${g.openNow?'<span class="chip open">Open now</span>':''}${c?'<span class="chip warn">You’ve been ✔</span>':''}</div>
   <h1 style="margin-top:8px">${esc(g.name)}</h1><p class="muted">Hosted by ${esc(g.host)} · ${esc(g.suburb)}${a?` · ${stars(Math.round(a))} ${a}`:''}</p></div>
   <p>${esc(g.story)}</p>
