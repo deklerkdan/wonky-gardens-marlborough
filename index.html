@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wonky Gardens Trail · Marlborough (demo)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#FBF3E4;--card:#FFFCF5;--ink:#2B2A1F;--muted:#6A6656;--line:#E6D9BF;--tomato:#D9482B;--leaf:#3F7D3A;--leaf-soft:#E2EFD6;--mustard:#E8B22E;--mustard-soft:#FBEBB8;--sky:#BFE0DC;--teal:#1F7F86;--plum:#6B3E67;--field:#fff;--hf:'Fraunces',Georgia,serif;--bf:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:#EADFC8}
+body{margin:0;font:16px/1.45 var(--bf);color:var(--ink);background:#EADFC8}
+.app{max-width:520px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:84px}
+@media(min-width:700px){.app{margin:20px auto;border-radius:26px;box-shadow:0 10px 40px rgba(60,40,10,.25);overflow:hidden;min-height:calc(100vh - 40px)}}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px dashed var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+.brand svg{width:44px;height:44px;flex:none}
+.brand b{font:800 19px/1.05 var(--hf);display:block}
+.brand i{font:italic 700 13px var(--hf);color:var(--tomato)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 14px 10px}
+.roles button{font:800 14px var(--bf);border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:7px 4px;cursor:pointer}
+.roles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.roles small{grid-column:1/-1;font-size:12px;color:var(--muted);margin-bottom:-2px}
+.demo{background:var(--mustard-soft);color:#7A5A00;font-size:13px;padding:6px 14px;text-align:center}
+main{padding:14px;display:flex;flex-direction:column;gap:12px}
+h1{font:800 27px/1.1 var(--hf);margin:0;text-wrap:balance}
+h2{font:800 20px/1.15 var(--hf);margin:0}
+h3{font:700 16px var(--bf);margin:0}
+p{margin:0}.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.tilt{transform:rotate(-.6deg)}.card.tilt2{transform:rotate(.5deg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:0}.between{justify-content:space-between}
+button,.btn{font:800 15px var(--bf);border:2px solid var(--tomato);background:var(--tomato);color:#fff;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.alt,.btn.alt{background:transparent;color:var(--tomato)}
+button.green{background:var(--leaf);border-color:var(--leaf)}button.green.alt{background:transparent;color:var(--leaf)}
+button.mini{min-height:34px;padding:4px 10px;font-size:13px}
+button.link{background:none;border:0;color:var(--ink);text-decoration:underline;min-height:34px;padding:2px 4px}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+input,textarea,select{font:16px var(--bf);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+label.tick{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--leaf);margin:0}
+.chip{font:700 13px var(--bf);border-radius:99px;padding:3px 10px;background:var(--leaf-soft);white-space:nowrap;display:inline-flex;gap:4px;align-items:center}
+.chip.W{background:var(--mustard-soft)}.chip.S{background:#D4EEF0}.chip.open{background:var(--leaf);color:#fff}.chip.warn{background:var(--mustard-soft);color:#7A5A00}.chip.bad{background:#F8D9D2;color:#8A2410}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.filters button{background:var(--card);color:var(--ink);border:2px solid var(--line);white-space:nowrap;min-height:38px;padding:4px 12px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--leaf-soft);padding:4px;border-radius:14px}
+.seg button{background:transparent;color:var(--ink);border:0;border-radius:10px}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.gcard{display:flex;gap:12px;cursor:pointer;padding:10px;text-align:left;color:inherit;font:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;min-height:0;width:100%}
+.gcard .ph{width:104px;height:104px;flex:none;border-radius:12px}
+.ph{overflow:hidden;background:var(--sky)}.ph svg,.ph img{width:100%;height:100%;display:block;object-fit:cover}
+.gcard:nth-child(odd){transform:rotate(-.4deg)}.gcard:nth-child(even){transform:rotate(.4deg)}
+.gcard h3{font:800 17px/1.15 var(--hf)}
+.stamp{position:absolute;top:-6px;right:-4px;background:var(--tomato);color:#fff;font:800 11px var(--bf);padding:2px 8px;border-radius:99px;transform:rotate(8deg)}
+.rel{position:relative}
+.hero{background:var(--leaf);color:#fff;border-radius:20px;padding:16px;position:relative;overflow:hidden}
+.hero h1{color:#fff}.hero p{opacity:.95}
+.hero svg.bg{position:absolute;right:-20px;bottom:-14px;width:150px;opacity:.28}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px}
+.gallery .ph{flex:0 0 88%;height:230px;border-radius:16px;scroll-snap-align:center}
+#map{height:430px;border-radius:16px;border:2px solid var(--line)}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin span{transform:rotate(45deg);font-size:16px}
+.leaflet-popup-content button{min-height:34px;margin-top:6px;font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.tile b{font:800 30px/1 var(--hf);display:block}.tile span{font-size:13px;color:var(--muted)}
+.bar{height:12px;background:var(--leaf);border-radius:6px;min-width:4px}
+.stars button{background:none;border:0;color:var(--line);font-size:30px;padding:0 3px;min-height:40px}.stars button.on{color:var(--mustard)}
+.passport{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pp{border:2px dashed var(--line);border-radius:14px;padding:6px;text-align:center;font-size:12px;font-weight:700;line-height:1.15;position:relative;min-height:0;background:transparent;color:var(--ink)}
+.pp .ph{height:60px;border-radius:8px;margin-bottom:4px;filter:grayscale(1) opacity(.4)}
+.pp.got{border:2px solid var(--leaf);background:var(--leaf-soft)}.pp.got .ph{filter:none}
+.pp.got::after{content:"✔";position:absolute;top:2px;right:6px;color:var(--leaf);font-size:16px}
+.qrbox{background:#fff;padding:14px;border-radius:14px;align-self:center;border:2px solid var(--line)}
+.poster{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.num{font:800 54px/1 var(--hf)}
+.person{border-top:1px dashed var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.quote{border-left:5px solid var(--mustard);padding:4px 0 4px 10px}
+.photos{display:flex;gap:6px;flex-wrap:wrap}.photos .ph{width:76px;height:76px;border-radius:10px;position:relative}
+.photos .x{position:absolute;top:2px;right:2px;min-height:24px;width:24px;padding:0;border-radius:50%;font-size:12px;background:#000a;border:0}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);background:var(--card);border-top:2px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:30}
+@media(min-width:700px){nav{bottom:20px;border-radius:0 0 26px 26px}}
+nav button{background:none;border:0;color:var(--muted);flex-direction:column;gap:0;font-size:12px;min-height:52px;border-radius:12px}
+nav button .i{font-size:20px}
+nav button[aria-current=page]{background:var(--leaf-soft);color:var(--ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:60;max-width:90%}
+dialog{width:min(480px,calc(100% - 24px));background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:18px;max-height:92vh;overflow:auto}
+dialog[open]{display:flex;flex-direction:column;gap:12px}dialog::backdrop{background:rgba(30,20,0,.55)}
+.emailbox{white-space:pre-wrap;background:var(--field);border:2px dashed var(--line);border-radius:10px;padding:10px;font-size:14px}
+.sep{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px);border:0;margin:2px 0}
+#printarea{display:none}
+.sheet{background:#fff;color:#000;font:13px/1.4 var(--bf);padding:12mm;width:210mm;min-height:297mm;break-after:page;page-break-after:always;box-sizing:border-box;position:relative;border:1px solid #ccc;margin-bottom:8px}
+.sheet h1{font:800 28px/1.1 var(--hf);margin:6px 0}.sheet h2{font:800 17px var(--hf);margin:10px 0 4px}.sheet p{margin:3px 0}
+.sheet .shh{border-bottom:3px solid #000;padding-bottom:4px;margin-bottom:8px;font-size:13px}
+.sheet .ln{border-bottom:1.5px solid #000;min-height:27px}
+.sheet .fl{margin:6px 0}.sheet .fl span{font-weight:800;font-size:12px}
+.sheet table{width:100%;border-collapse:collapse}.sheet td,.sheet th{border:1px solid #000;padding:2px 4px;height:27px;text-align:left;font-size:11px}
+.sheet .box{display:inline-block;width:14px;height:14px;border:1.5px solid #000;margin-right:5px;vertical-align:-2px}
+.sheet .cb{margin-right:14px;white-space:nowrap}
+.sheet .slip{border:2px dashed #000;padding:8px 10px;margin:0 0 9px;border-radius:6px}
+.sheet .big{border:2px solid #000;border-radius:8px;min-height:110px;padding:6px}
+.sheet .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .stampbox{border:2px dashed #000;border-radius:10px;padding:6px 8px;min-height:92px}
+.sheet ol{margin:4px 0 4px 18px;padding:0}.sheet li{margin-bottom:5px}
+.sheet .cut{font-size:11px;text-align:center;margin:4px 0}
+.pv{zoom:.5;overflow:auto;max-height:68vh;background:#ddd;padding:8px}
+@media print{@page{size:A4;margin:0}html,body{background:#fff!important}body.printing .app,body.printing nav,body.printing #toast,body.printing dialog{display:none!important}body.printing #printarea{display:block}.sheet{border:0;margin:0;width:210mm;min-height:297mm}}
+</style>
+</head>
+<body>
+<div class="app" id="appwrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E2EFD6" stroke="#2B2A1F" stroke-width="3"/><path d="M20 52 Q26 34 30 26" stroke="#3F7D3A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 28 Q14 22 12 10 Q28 10 30 28Z" fill="#3F7D3A"/><circle cx="38" cy="22" r="11" fill="#E8B22E" stroke="#2B2A1F" stroke-width="2.5"/><circle cx="38" cy="22" r="4.5" fill="#6B3E67"/><path d="M10 54H54" stroke="#2B2A1F" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><b>Wonky Gardens Trail</b><i>Marlborough · Te Tauihu</i></div>
+  </div>
+  <div class="roles" id="roles"><small>Demo view: switch side to see the app as each person</small></div>
+  <div class="demo">Demo · made-up gardens and people · no emails sent, no payments taken</div>
+</header>
+<main id="screen"></main>
+<nav id="nav"></nav>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="printarea"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ============ helpers ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+const TAGS={F:{n:'Food garden',e:'🍅',c:'#3F7D3A'},W:{n:'Wild & messy',e:'🌼',c:'#C48A00'},S:{n:'Sustainable',e:'♻️',c:'#1F7F86'}};
+const TRAIL={name:'Wonky Gardens Trail',dates:'Sat 13 – Sun 14 March 2027 (sample dates)'};
+const SUBURB={Blenheim:[-41.513,173.961],Renwick:[-41.512,173.834],Havelock:[-41.279,173.768],Picton:[-41.291,174.006],Seddon:[-41.671,174.073],Rapaura:[-41.468,173.805],'Spring Creek':[-41.46,173.97],Grovetown:[-41.49,173.99],Ward:[-41.83,174.14],'Rai Valley':[-41.43,173.53],Kenepuru:[-41.24,173.88],Springlands:[-41.53,173.95]};
+const ago=t=>new Date(t).toLocaleString('en-NZ',{weekday:'short',hour:'numeric',minute:'2-digit'});
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+
+/* ============ art: made-up garden pictures (until real photos are uploaded) ============ */
+function rng(s){s=(s>>>0)||11;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function art(g,i=0){
+  const r=rng((parseInt(String(g.id).replace(/\D/g,''))||5)*97+i*31+7),t=g.tags[0]||'F';
+  const p={F:['#CDE8B5','#8DBF6A','#5E9B49'],W:['#F6E3A8','#D8A7C8','#9B6B9E'],S:['#BFE0DC','#7FC0C0','#3B8F94']}[t];
+  const fl=['#D9482B','#E8B22E','#fff','#C0366B','#F08C3A'];
+  let s=`<svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="360" fill="${p[0]}"/><circle cx="${60+r()*480|0}" cy="64" r="34" fill="#FFD45C"/>`;
+  s+=`<path d="M0 250Q150 ${170+r()*50|0} 320 235T600 ${215+r()*30|0}V360H0Z" fill="${p[1]}"/><path d="M0 300Q220 ${240+r()*40|0} 600 ${280+r()*20|0}V360H0Z" fill="${p[2]}"/>`;
+  for(let k=0;k<9;k++){const x=18+k*66+r()*10,a=(r()-.5)*16;s+=`<g transform="rotate(${a.toFixed(1)} ${x} 330)"><rect x="${x}" y="268" width="10" height="62" rx="3" fill="#8A6A44"/></g>`}
+  s+=`<path d="M10 290H590M10 312H590" stroke="#8A6A44" stroke-width="5" stroke-linecap="round" transform="rotate(${((r()-.5)*3).toFixed(1)} 300 300)"/>`;
+  for(let k=0;k<15;k++){const x=20+r()*560,y=250+r()*60,h=30+r()*50,c=fl[r()*fl.length|0],dx=(r()-.5)*24;
+    s+=`<path d="M${x} 345Q${x+dx/2} ${345-h/2} ${x+dx} ${345-h}" stroke="#2F5E2A" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${x+dx}" cy="${345-h}" r="${9+r()*10|0}" fill="${c}"/>`}
+  return s+'</svg>';
+}
+const pic=(g,i=0)=>g.photos&&g.photos[i]?`<img src="${g.photos[i]}" alt="">`:art(g,i);
+function resize(file,max=900){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=fr.result};fr.readAsDataURL(file)})}
+
+/* ============ data ============ */
+const KEY='wonky-demo-v1';
+function seed(){
+  const now=Date.now(),H=36e5;
+  const G=(id,name,host,suburb,addr,tags,blurb,story,see,hours,openNow=false,status='live')=>({id,name,host,suburb,addr,lat:SUBURB[suburb][0]+(Math.random()-.5)*.02,lng:SUBURB[suburb][1]+(Math.random()-.5)*.02,tags,blurb,story,see,hours,openNow,status,photos:[]});
+  const gardens=[
+   G('g1','The Leaning Larder','Hana & Pete','Renwick','14 Cobb Lane',['F','S'],'A sloping food forest where nothing is straight, including the fence.','We started with one bathtub of silverbeet and now feed most of the street. Everything is grown in old baths, pallets and a very optimistic hillside. Come for the tomatoes, stay for a cuppa on the leaning deck.',['Bathtub vege beds','Hillside food forest','Three-bay compost','Seed swap table'],'Sat & Sun 10–4',true),
+   G('g2','Hedgehog Hollow','Mereana','Havelock','3 Slipper Rd',['W','S'],'A wild corner for bugs, birds and one very confident hedgehog.','No spray, no tidy. A native wildlife corridor planted on a section that used to be lawn. Every dead log is a hotel.',['Native insect hotel','Pond & frog corner','Mown paths through the meadow'],'Sat 10–3'),
+   G('g3','Tomato Tilt','Dave & Jo','Springlands','88 Wither View',['F','W'],'Forty-one tomato varieties, held up with whatever was in the shed.','Part garden, part experiment. Tomatoes tied to old bed frames, beans up a ladder, and a scarecrow called Gary.',['41 tomato varieties','Bed-frame trellises','Gary the scarecrow'],'Sat & Sun 11–4',true),
+   G('g4','The Upside-Down Garden','Tui','Picton','21 Waitohi Pl',['W'],'Plants growing out of boots, teapots and a bicycle.','Everything here is growing out of something it was never meant to hold. Small, silly and surprisingly productive.',['Boot garden','Teapot herbs','The bicycle'],'Sun 10–2'),
+   G('g5','Wonky Orchard Co-op','The Rapaura crew','Rapaura','Rapaura Rd (signposted)',['F','S'],'A shared orchard run by six households and no committee.','Heritage apples, quince and a plum that has never once been pruned correctly. Honesty box for fruit.',['Heritage apples','Shared bee hives','Honesty box'],'Sat & Sun 10–4',true),
+   G('g6','Compost Cathedral','Brian','Spring Creek','7 Dodson St',['S'],'Eleven compost heaps, one worm farm shaped like a church.','Brian has not put a thing in the bin since 2014. He will explain this at length. Bring a question.',['Compost bays','Worm farm “cathedral”','Rainwater tanks'],'Sat 10–2'),
+   G('g7','Three Sisters & a Chicken','Aroha & whānau','Grovetown','52 Opawa Rd',['F'],'Corn, beans and squash the old way, with a chicken in charge.','A whānau garden growing kai for the whole street. Kids welcome to meet Beryl the chicken.',['Three Sisters bed','Chook run','Kids’ strawberry patch'],'Sun 10–3'),
+   G('g8','The Weedy Wonderland','Colin','Blenheim','9 Weld St',['W'],'Proudly unweeded. A meadow in the middle of town.','Colin gave up weeding in 2019 and the garden got better. Dandelions, borage, poppies and a surprising number of butterflies.',['Wild meadow','Self-sown flowers','Bee hotel'],'Sat & Sun 10–4',true),
+   G('g9','Rain-Catcher’s Retreat','Sue','Ward','Ward Beach Rd',['S','F'],'Dry-climate food garden watered entirely from the roof.','Nine tanks, three swales and a gravity-fed everything. Proof you can grow dinner in a dry year.',['Swales','Tank wall','Dry-climate veges'],'Sat 11–4'),
+   G('g10','Vineyard Verge','Karl & Lena','Rapaura','Rapaura Rd',['S','W'],'The wild strip between the vines, full of pollinators.','Native sedges and flowering strips between the rows. Lena counts the bees. Currently at 31 species.',['Pollinator strip','Bee count board','Native hedge'],'Sat & Sun 10–3'),
+   G('g11','Gumboot Gully','Fran','Kenepuru','Kenepuru Rd',['F','W'],'A wet, wild, edible garden at the end of the road.','Foraged, planted and left alone. Pending review.',['Edible weeds','Gumboot fence'],'Sat 10–2',false,'pending'),
+  ];
+  const names=['Sam','Ola','Kiri','Ben','Priya','Tom','Mia','Hemi','Zoe','Liam','Anika','Rua','Jess','Nik'];
+  const checkins=[];
+  gardens.filter(g=>g.status==='live').forEach((g,gi)=>{const n=[14,9,12,5,11,7,8,10,4,6][gi];for(let k=0;k<n;k++)checkins.push({id:uid('c'),gid:g.id,name:names[(k+gi)%names.length],email:'',t:now-(k*2+gi)*H*1.3,by:k%4?'guest':'host'})});
+  checkins.push({id:uid('c'),gid:'g3',name:'You (demo guest)',email:'',t:now-26*H,by:'guest',me:true},{id:uid('c'),gid:'g5',name:'You (demo guest)',email:'',t:now-22*H,by:'guest',me:true});
+  return {gardens,checkins,
+    nominations:[
+     {id:'n1',garden:'The very green house on Dillons Point Rd',suburb:'Blenheim',why:'Every inch is edible, including the verge. The owner leaves boxes of lemons out for people.',by:'Nina',contact:'nina@example.com',tell:true,status:'new',t:now-30*H,tags:['F']},
+     {id:'n2',garden:'Old Mr Patterson’s place',suburb:'Picton',why:'He has grown the same potatoes for 50 years in a garden shaped like a boomerang.',by:'Rob',contact:'021 555 0142',tell:false,status:'new',t:now-8*H,tags:['F','W']}],
+    feedback:[
+     {id:uid('f'),kind:'garden',gid:'g1',stars:5,text:'Best bathtub tomatoes of my life. Hana gave us a whole tour.',name:'Kiri',shared:true,t:now-20*H},
+     {id:uid('f'),kind:'garden',gid:'g1',stars:4,text:'Loved it. A bit hard to find, the sign fell over.',name:'Tom',shared:true,t:now-12*H},
+     {id:uid('f'),kind:'garden',gid:'g3',stars:5,text:'Gary the scarecrow made my kids’ day.',name:'Mia',shared:true,t:now-9*H},
+     {id:uid('f'),kind:'garden',gid:'g8',stars:3,text:'Gorgeous but parking was tricky.',name:'Ben',shared:false,t:now-5*H},
+     {id:uid('f'),kind:'trail',stars:5,text:'More gardens in Picton and the Sounds please! Loved the stamp passport.',name:'Priya',shared:false,t:now-7*H},
+     {id:uid('f'),kind:'trail',stars:4,text:'Map was great. Would love to know which gardens are wheelchair accessible.',name:'Rua',shared:false,t:now-3*H},
+     {id:uid('f'),kind:'host',gid:'g2',text:'Need a few more printed signs for the road, and a spare QR poster.',name:'Mereana',category:'Support needed',t:now-6*H}],
+    koha:[{id:uid('k'),amt:20,name:'Anika',t:now-30*H},{id:uid('k'),amt:10,name:'Anonymous',t:now-25*H},{id:uid('k'),amt:50,name:'Karl & Lena',t:now-20*H,gid:'g10'},{id:uid('k'),amt:5,name:'Zoe',t:now-4*H},{id:uid('k'),amt:20,name:'Ben',gid:'g1',t:now-2*H}],
+    mailing:[{email:'kiri@example.com',name:'Kiri',src:'Check-in at The Leaning Larder',t:now-20*H},{email:'priya@example.com',name:'Priya',src:'Koha page',t:now-7*H},{email:'tom@example.com',name:'Tom',src:'Check-in at Tomato Tilt',t:now-12*H}],
+    me:{name:'',email:'',mailing:false}};
+}
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!db||!db.gardens)db=seed();db.walkins=db.walkins||[];
+const headcount=id=>db.checkins.filter(c=>c.gid===id).length+db.walkins.filter(w=>w.gid===id).reduce((a,b)=>a+b.n,0);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Demo storage full: try smaller photos')}};
+const G=id=>db.gardens.find(g=>g.id===id);
+const live=()=>db.gardens.filter(g=>g.status==='live');
+const visits=id=>db.checkins.filter(c=>c.gid===id);
+const mine=id=>db.checkins.some(c=>c.me&&c.gid===id);
+const avg=id=>{const f=db.feedback.filter(f=>f.kind==='garden'&&f.gid===id);return f.length?(f.reduce((a,b)=>a+b.stars,0)/f.length).toFixed(1):null};
+
+/* ============ UI state ============ */
+const ui={pType:'book',scan:null,role:'guest',tab:'gardens',view:'list',filter:new Set(),open:false,q:'',detail:null,join:'own',share:'checkin',hostId:'g1',photos:[],stars:0};
+const NAVS={
+ guest:[['gardens','🗺️','Gardens'],['passport','🎟️','Passport'],['koha','💛','Koha'],['join','🌱','Join'],['paper','📄','Paper']],
+ host:[['today','👋','Today'],['garden','✏️','My garden'],['share','📲','Share'],['feedback','💬','Feedback'],['paper','📄','Paper']],
+ org:[['overview','📊','Overview'],['queue','📥','Queue'],['gardens','🌻','Gardens'],['feedback','💬','Feedback'],['paper','📄','Paper desk']]};
+function setRole(r){ui.role=r;ui.tab=NAVS[r][0][0];ui.detail=null;ui.photos=[];render();scrollTo(0,0)}
+
+/* ============ toast + dialog ============ */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+const dlg=$('#dlg');function modal(html,wide){dlg.innerHTML=html;dlg.style.width=wide?'min(900px,96%)':'';if(!dlg.open)dlg.showModal()}
+const closeModal=()=>dlg.open&&dlg.close();
+function printHTML(html){const p=$('#printarea');p.innerHTML=html;drawQR();document.body.classList.add('printing');setTimeout(()=>{print();document.body.classList.remove('printing')},300)}
+
+/* ============ shared components ============ */
+const chips=g=>g.tags.map(t=>`<span class="chip ${t}">${TAGS[t].e} ${TAGS[t].n}</span>`).join('');
+function gcard(g){return `<button class="gcard rel" data-act="open" data-id="${g.id}"><div class="ph">${pic(g)}</div><div class="grow"><h3>${esc(g.name)}</h3><p class="muted">${esc(g.suburb)} · ${esc(g.hours)}</p><div class="row" style="margin:4px 0">${chips(g)}</div><p style="font-size:14px">${esc(g.blurb)}</p></div>${mine(g.id)?'<span class="stamp">VISITED</span>':''}${g.openNow?'':''}</button>`}
+function qrUrl(kind,id){return location.href.split('#')[0]+'#/'+kind+'/'+id}
+function drawQR(){$$('[data-qr]').forEach(el=>{el.innerHTML='';try{new QRCode(el,{text:el.dataset.qr,width:190,height:190,colorDark:'#2B2A1F'})}catch(e){el.innerHTML='<p class="muted">QR needs internet in this demo</p>'}})}
+function csv(name,rows){const t=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name;a.click()}
+function photoStrip(arr,rm){return `<div class="photos">${arr.map((p,i)=>`<div class="ph"><img src="${p}" alt=""><button type="button" class="x" data-act="${rm}" data-i="${i}" aria-label="Remove photo">✕</button></div>`).join('')}</div>`}
+
+/* ============ GUEST ============ */
+const V={guest:{},host:{},org:{}};
+V.guest.gardens=()=>{
+  if(ui.detail)return guestDetail(G(ui.detail));
+  const n=live().length,got=live().filter(g=>mine(g.id)).length;
+  let list=live().filter(g=>(!ui.filter.size||[...ui.filter].some(t=>g.tags.includes(t)))&&(!ui.open||g.openNow)&&(!ui.q||(g.name+g.suburb+g.blurb).toLowerCase().includes(ui.q.toLowerCase())));
+  return `<div class="hero"><svg class="bg" viewBox="0 0 64 64"><circle cx="38" cy="22" r="14" fill="#fff"/><path d="M20 60Q26 34 30 26" stroke="#fff" stroke-width="6" fill="none"/></svg>
+   <p class="muted" style="color:#fff;font-weight:800">${TRAIL.dates}</p><h1>Wonky gardens of Marlborough</h1>
+   <p style="margin-top:6px">Food gardens, wild and messy gardens, and clever sustainable ones. Wander in, say hello, stamp your passport.</p></div>
+  <div class="row between"><span class="chip">${got} of ${n} stamped</span><span class="muted">Free to visit · koha welcome</span></div>
+  <input type="search" placeholder="Search gardens or places…" value="${esc(ui.q)}" data-in="q" aria-label="Search gardens">
+  <div class="filters">${Object.entries(TAGS).map(([k,t])=>`<button data-act="filter" data-k="${k}" aria-pressed="${ui.filter.has(k)}">${t.e} ${t.n}</button>`).join('')}<button data-act="openNow" aria-pressed="${ui.open}">🟢 Open now</button></div>
+  <div class="seg"><button data-act="view" data-v="list" aria-pressed="${ui.view==='list'}">List</button><button data-act="view" data-v="map" aria-pressed="${ui.view==='map'}">Map</button></div>
+  ${ui.view==='map'?'<div id="map" role="application" aria-label="Map of gardens"></div><p class="muted">Pins: 🍅 food · 🌼 wild &amp; messy · ♻️ sustainable. Tap a pin for details.</p>':(list.length?list.map(gcard).join(''):'<p class="card">No gardens match. Try clearing a filter.</p>')}`;
+};
+function guestDetail(g){
+  const a=avg(g.id),c=mine(g.id);
+  return `<button class="link" data-act="back">← All gardens</button>
+  <div class="gallery">${[0,1,2].map(i=>`<div class="ph">${pic(g,i)}</div>`).join('')}</div>
+  <div><div class="row">${chips(g)}${g.openNow?'<span class="chip open">Open now</span>':''}${c?'<span class="chip warn">You’ve been ✔</span>':''}</div>
+  <h1 style="margin-top:8px">${esc(g.name)}</h1><p class="muted">Hosted by ${esc(g.host)} · ${esc(g.suburb)}${a?` · ${stars(Math.round(a))} ${a}`:''}</p></div>
+  <p>${esc(g.story)}</p>
+  <div class="card tilt"><h3>What you’ll see</h3><ul style="margin:0;padding-left:20px">${g.see.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+  <div class="card"><div class="row between"><div><h3>Open</h3><p>${esc(g.hours)}</p></div><div><h3>Where</h3><p>${esc(g.addr)}, ${esc(g.suburb)}</p></div></div>
+   <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lng}">🧭 Get directions</a></div>
+  <div class="row"><button class="green grow" data-act="checkin" data-id="${g.id}">${c?'Check in again':'📍 I’m here: check in'}</button><button class="alt grow" data-act="gfb" data-id="${g.id}">⭐ Leave feedback</button></div>
+  <button class="alt" data-act="kohaFor" data-id="${g.id}">💛 Give koha to the trail (in honour of ${esc(g.name)})</button>`;
+}
+V.guest.passport=()=>{
+  const L=live(),got=L.filter(g=>mine(g.id)).length;
+  return `<h1>Your passport</h1><p class="muted">Check in at each garden to collect a stamp. Collect 5 to earn a Wonky badge (example reward).</p>
+  <div class="card tilt"><div class="row between"><b>${got} of ${L.length} stamped</b><span class="chip">${got>=5?'🏅 Wonky badge earned!':`${Math.max(0,5-got)} more for a badge`}</span></div>
+   <div style="height:12px;background:var(--leaf-soft);border-radius:6px"><div class="bar" style="width:${got/L.length*100}%"></div></div></div>
+  <div class="passport">${L.map(g=>`<button class="pp ${mine(g.id)?'got':''}" data-act="open" data-id="${g.id}"><div class="ph">${pic(g)}</div>${esc(g.name)}</button>`).join('')}</div>
+  <hr class="sep"><form class="card" data-form="trailfb"><h2>Tell the organisers</h2><p class="muted">How is the trail going for you? This goes to the organisers. They may share useful comments with garden hosts.</p>
+   <div class="stars" data-stars>${[1,2,3,4,5].map(n=>`<button type="button" data-act="star" data-n="${n}" aria-label="${n} stars" class="${ui.stars>=n?'on':''}">★</button>`).join('')}</div>
+   <textarea name="text" required placeholder="What worked? What would make it better?"></textarea><button>Send feedback</button></form>
+  <form class="card" data-form="me"><h2>Your details</h2><label class="f">Name<input name="name" value="${esc(db.me.name)}"></label><label class="f">Email<input name="email" type="email" value="${esc(db.me.email)}"></label>
+   <label class="tick"><input type="checkbox" name="mailing" ${db.me.mailing?'checked':''}><span>Keep me posted about the Wonky Gardens Trail</span></label><button class="alt">Save</button></form>`;
+};
+V.guest.koha=()=>`<h1>Koha for the trail</h1><p>Every garden is free to visit. Koha helps cover signage, insurance, printing and supports hosts to keep the trail going. 💛</p>
+  <form class="card tilt" data-form="koha"><div class="row">${[5,10,20,50].map(n=>`<button type="button" class="alt grow" data-act="amt" data-n="${n}">$${n}</button>`).join('')}</div>
+   <label class="f">Amount (NZ$)<input name="amt" id="amt" type="number" min="1" value="10" required></label>
+   <label class="f">Your name (optional)<input name="name" value="${esc(db.me.name)}"></label>
+   <label class="f">In honour of<select name="gid"><option value="">The whole trail</option>${live().map(g=>`<option value="${g.id}" ${ui.kohaFor===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
+   <button>Give koha</button><p class="muted">Demo only: no payment is taken. The live app would hand off to a secure payment page.</p></form>
+  <form class="card" data-form="mail"><h2>Join the mailing list</h2><p class="muted">News, next year’s dates, and new gardens. No spam; unsubscribe any time.</p>
+   <label class="f">Email<input name="email" type="email" required value="${esc(db.me.email)}"></label><label class="tick"><input type="checkbox" name="ok" required><span>Yes, send me trail news</span></label><button class="green">Sign me up</button></form>`;
+V.guest.join=()=>{
+  return `<h1>Join the trail</h1><p>Got a wonky garden, or know one that deserves to be seen?</p><p class="card muted">📄 Rather use paper, phone or email? <button class="link" data-act="tab" data-t="paper">See the Paper option</button></p>
+  <div class="seg"><button data-act="joinMode" data-m="own" aria-pressed="${ui.join==='own'}">My garden</button><button data-act="joinMode" data-m="nom" aria-pressed="${ui.join==='nom'}">Nominate someone else’s</button></div>
+  <form class="card" data-form="${ui.join==='own'?'own':'nom'}">
+  ${ui.join==='own'?`<label class="f">Garden name<input name="name" required placeholder="e.g. The Leaning Larder"></label><label class="f">Your name(s)<input name="host" required></label>`:`<label class="f">Garden or gardener (if you know)<input name="name" required placeholder="e.g. The green house on the corner"></label>`}
+   <label class="f">Suburb or town<select name="suburb">${Object.keys(SUBURB).map(s=>`<option>${s}</option>`).join('')}</select></label>
+   ${ui.join==='own'?'<label class="f">Street address (shown only once approved)<input name="addr"></label>':''}
+   <div><b style="font-size:14px">What kind of garden?</b><div class="row" style="margin-top:4px">${Object.entries(TAGS).map(([k,t])=>`<label class="tick chip ${k}" style="padding:6px 10px"><input type="checkbox" name="tag" value="${k}">${t.e} ${t.n}</label>`).join('')}</div></div>
+   <label class="f">${ui.join==='own'?'Tell us about it. What makes it wonky?':'Why is this garden wonky?'}<textarea name="text" required></textarea></label>
+   ${ui.join==='own'?'<label class="f">When can people visit?<select name="hours"><option>Sat & Sun 10–4</option><option>Sat 10–4</option><option>Sun 10–4</option><option>By appointment</option></select></label>':''}
+   <div><b style="font-size:14px">Photos ${ui.join==='own'?'(a few good ones)':'(optional)'}</b><div id="pstrip">${photoStrip(ui.photos,'rmPhoto')}</div>
+    <label class="btn alt" style="margin-top:6px">📷 Add photos<input type="file" accept="image/*" multiple hidden data-in="photos"></label></div>
+   ${ui.join==='own'?`<label class="f">Email or phone<input name="contact" required></label><label class="tick"><input type="checkbox" required><span>I’m happy for visitors to come on the trail days and for my photos and words to be shown in the app.</span></label>`
+   :`<label class="f">Your name<input name="by" required></label><label class="f">Your email or phone<input name="contact" required></label><label class="tick"><input type="checkbox" name="tell"><span>You may tell them I nominated them</span></label>`}
+   <button>${ui.join==='own'?'Submit my garden':'Send nomination'}</button><p class="muted">The organisers will check every entry before it appears. We never share your contact details.</p></form>`;
+};
+
+/* ============ HOST ============ */
+const hg=()=>G(ui.hostId);
+function hostHead(){return `<div class="card" style="background:var(--leaf-soft)"><label class="f">Signed in as host of <select data-in="hostId">${live().map(g=>`<option value="${g.id}" ${g.id===ui.hostId?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label></div>`}
+V.host.today=()=>{const g=hg(),v=visits(g.id).sort((a,b)=>b.t-a.t);
+  return `${hostHead()}<h1>Kia ora, ${esc(g.host.split(/ &|,/)[0])}</h1>
+  <div class="card tilt"><div class="row between"><div><span class="num">${headcount(g.id)}</span><br><span class="muted">visitors checked in</span></div>
+   <button class="${g.openNow?'':'alt'} green" data-act="toggleOpen">${g.openNow?'🟢 Open now: tap to close':'⚪ Closed: tap to open'}</button></div></div>
+  <form class="card" data-form="hostCheckin"><h2>Check a guest in</h2><p class="muted">For visitors without the app. Or they can scan your QR (see Share).</p>
+   <label class="f">Name<input name="name" required></label><label class="f">Email (optional)<input name="email" type="email"></label>
+   <label class="tick"><input type="checkbox" name="mailing"><span>They’d like trail news by email</span></label><button class="green">Check in</button></form>
+  <div class="card"><h2>Recent visitors</h2>${v.slice(0,12).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><br><span class="muted">${ago(c.t)} · ${{host:'checked in by you',paper:'from paper book'}[c.by]||'self check-in'}</span></div><button class="link" data-act="rmCheckin" data-id="${c.id}">remove</button></div>`).join('')||'<p class="muted">No one yet.</p>'}</div>`};
+V.host.garden=()=>{const g=hg();
+  return `${hostHead()}<h1>Your garden page</h1><p class="muted">This is what guests see. Change anything, then save.</p>
+  <form class="card" data-form="hostSave"><label class="f">Garden name<input name="name" value="${esc(g.name)}"></label>
+   <label class="f">One-line teaser<input name="blurb" value="${esc(g.blurb)}"></label>
+   <label class="f">Your story<textarea name="story" rows="5">${esc(g.story)}</textarea></label>
+   <label class="f">What guests will see (one per line)<textarea name="see">${esc(g.see.join('\n'))}</textarea></label>
+   <label class="f">Opening times<input name="hours" value="${esc(g.hours)}"></label>
+   <div class="row">${Object.entries(TAGS).map(([k,t])=>`<label class="tick chip ${k}" style="padding:6px 10px"><input type="checkbox" name="tag" value="${k}" ${g.tags.includes(k)?'checked':''}>${t.e} ${t.n}</label>`).join('')}</div>
+   <div><b style="font-size:14px">Photos</b>${photoStrip(g.photos,'hostRmPhoto')}<label class="btn alt" style="margin-top:6px">📷 Add photos<input type="file" accept="image/*" multiple hidden data-in="hostPhotos"></label></div>
+   <div class="row"><button class="grow">Save changes</button><button type="button" class="alt" data-act="previewG">👀 Preview</button></div></form>`};
+V.host.share=()=>{const g=hg(),k=ui.share,L={checkin:['Check-in','Scan to check in here, stamp your passport and get trail news.'],feedback:['Feedback','Tell us how we did. Your feedback goes to the host and the organisers.'],koha:['Koha','Enjoyed the garden? Give koha to keep the trail going.']}[k],url=qrUrl(k,g.id);
+  return `${hostHead()}<h1>Share your QR</h1><div class="seg" style="grid-template-columns:repeat(3,1fr)">${Object.keys({checkin:1,feedback:1,koha:1}).map(x=>`<button data-act="shareTab" data-k="${x}" aria-pressed="${k===x}">${{checkin:'Check-in',feedback:'Feedback',koha:'Koha'}[x]}</button>`).join('')}</div>
+  <div class="card poster printzone"><h2>${esc(g.name)}</h2><b>${L[0]}</b><div class="qrbox"><div data-qr="${esc(url)}"></div></div><p>${L[1]}</p><p class="muted" style="word-break:break-all">${esc(url)}</p></div>
+  <div class="row"><button class="grow alt" data-act="copy" data-t="${esc(url)}">Copy link</button><button class="grow" data-act="print">🖨️ Print poster</button><a class="btn alt grow" href="${esc(url)}" target="_blank">Try as guest</a></div>`};
+V.host.feedback=()=>{const g=hg(),mine_=db.feedback.filter(f=>f.kind==='garden'&&f.gid===g.id&&f.shared),shared=db.feedback.filter(f=>f.kind==='trail'&&f.shared),a=avg(g.id);
+  return `${hostHead()}<h1>Feedback</h1>
+  <div class="card"><h2>About your garden ${a?`<span class="chip warn">★ ${a}</span>`:''}</h2>${mine_.map(f=>`<div class="quote"><b>${stars(f.stars)}</b> <span class="muted">${esc(f.name)} · ${ago(f.t)}</span><p>${esc(f.text)}</p></div>`).join('')||'<p class="muted">Nothing yet.</p>'}</div>
+  <div class="card"><h2>Shared by the organisers</h2><p class="muted">Trail-wide comments from guests that the organisers thought you’d want to see.</p>${shared.map(f=>`<div class="quote"><span class="muted">${esc(f.name)}</span><p>${esc(f.text)}</p></div>`).join('')||'<p class="muted">Nothing shared yet.</p>'}</div>
+  <form class="card" data-form="hostfb"><h2>Tell the organisers</h2><p class="muted">Needs, ideas, problems, thanks. Only the organisers see this.</p>
+   <label class="f">Type<select name="category"><option>Support needed</option><option>Something went wrong</option><option>Idea</option><option>Thanks</option></select></label><textarea name="text" required></textarea><button>Send</button></form>`};
+
+/* ============ ORGANISER ============ */
+V.org.overview=()=>{const L=live(),tot=db.koha.reduce((a,b)=>a+b.amt,0),mx=Math.max(1,...L.map(g=>visits(g.id).length));
+  return `<h1>Trail overview</h1><p class="muted">${TRAIL.name} · ${TRAIL.dates}</p>
+  <div class="tiles"><div class="tile"><b>${L.length}</b><span>live gardens</span></div><div class="tile"><b>${db.checkins.length+db.walkins.reduce((a,b)=>a+b.n,0)}</b><span>visitors (app + paper)</span></div><div class="tile"><b>$${tot}</b><span>koha (${db.koha.length} gifts)</span></div><div class="tile"><b>${db.mailing.length}</b><span>on mailing list</span></div></div>
+  <div class="card"><h2>Check-ins by garden</h2>${L.slice().sort((a,b)=>visits(b.id).length-visits(a.id).length).map(g=>`<div><div class="row between"><span>${esc(g.name)}</span><b>${visits(g.id).length}</b></div><div class="bar" style="width:${visits(g.id).length/mx*100}%"></div></div>`).join('')}</div>
+  <div class="card"><h2>Take the data</h2><div class="row"><button class="alt" data-act="exp" data-k="mail">Mailing list CSV</button><button class="alt" data-act="exp" data-k="check">Check-ins CSV</button><button class="alt" data-act="exp" data-k="koha">Koha CSV</button></div></div>
+  <div class="card"><h2>Latest koha</h2>${db.koha.slice().sort((a,b)=>b.t-a.t).slice(0,5).map(k=>`<div class="person"><span>${esc(k.name)}${k.gid?` · for ${esc(G(k.gid)?.name||'')}`:''}</span><b>$${k.amt}</b></div>`).join('')}</div>`};
+V.org.queue=()=>{const P=db.gardens.filter(g=>g.status==='pending'),N=db.nominations.filter(n=>n.status==='new');
+  return `<h1>Queue</h1><h2>Garden entries (${P.length})</h2>${P.map(g=>`<div class="card"><div class="row between"><h3>${esc(g.name)}</h3><span class="chip warn">${g.via?'📄 '+esc(g.via):'needs review'}</span></div><p class="muted">${esc(g.host)} · ${esc(g.suburb)} · ${esc(g.hours)}</p><div class="row">${chips(g)}</div><p>${esc(g.story)}</p>
+   <div class="row"><button class="green grow" data-act="approve" data-id="${g.id}">Approve & publish</button><button class="alt grow" data-act="decline" data-id="${g.id}">Decline</button></div></div>`).join('')||'<p class="card muted">All caught up 🌱</p>'}
+  <h2>Nominations (${N.length})</h2>${N.map(n=>`<div class="card"><h3>${esc(n.garden)}</h3><p class="muted">${esc(n.suburb)} · nominated by ${esc(n.by)} ${n.tell?'(OK to say so)':'(keep anonymous)'}</p><p>${esc(n.why)}</p>
+   <div class="row"><button class="grow" data-act="invite" data-id="${n.id}">Invite them…</button><button class="alt grow" data-act="nomDone" data-id="${n.id}">Not this year</button></div></div>`).join('')||'<p class="card muted">No new nominations.</p>'}`};
+V.org.gardens=()=>`<h1>All gardens</h1>${db.gardens.map(g=>`<div class="card"><div class="row between"><h3>${esc(g.name)}</h3><span class="chip ${g.status==='live'?'open':g.status==='pending'?'warn':'bad'}">${g.status}</span></div><p class="muted">${esc(g.host)} · ${esc(g.suburb)} · ${visits(g.id).length} check-ins${avg(g.id)?` · ★ ${avg(g.id)}`:''}</p>
+  ${g.status!=='pending'?`<button class="alt mini" data-act="toggleLive" data-id="${g.id}">${g.status==='live'?'Hide from trail':'Show on trail'}</button>`:''}</div>`).join('')}`;
+V.org.feedback=()=>{const F=db.feedback.slice().sort((a,b)=>b.t-a.t);
+  return `<h1>Feedback inbox</h1><p class="muted">Everything from guests and hosts. Garden feedback goes to that host automatically; you choose what trail-wide feedback to share.</p>${F.map(f=>`<div class="card"><div class="row between"><span class="chip ${f.kind==='host'?'S':f.kind==='trail'?'W':''}">${f.paper?'📄 ':''}${{garden:'Guest → '+esc(G(f.gid)?.name||''),trail:'Guest → trail',host:'Host → organisers'}[f.kind]}</span><span class="muted">${ago(f.t)}</span></div>
+   ${f.stars?`<b>${stars(f.stars)}</b>`:''}<p>${esc(f.text)}</p><p class="muted">${esc(f.name)}${f.category?' · '+esc(f.category):''}</p>
+   ${f.kind==='trail'?`<button class="mini ${f.shared?'':'alt'} green" data-act="shareFb" data-id="${f.id}">${f.shared?'✔ Shared with hosts: undo':'Share with hosts'}</button>`:''}
+   ${f.kind==='garden'?`<p class="muted">${f.shared?'Visible to host':'Guest asked to keep this private from host'}</p>`:''}</div>`).join('')}`};
+
+/* ============ PAPER: printable documents ============ */
+const HUBLINE='[hub address] · [phone] · [email]';
+const sh=x=>`<section class="sheet"><div class="shh"><b>Wonky Gardens Trail</b> · Marlborough · ${TRAIL.dates}</div>${x}</section>`;
+const ln=n=>'<div class="ln"></div>'.repeat(n);
+const fl=(l,n=1)=>`<div class="fl"><span>${l}</span>${ln(n)}</div>`;
+const cb=t=>`<span class="cb"><i class="box"></i>${t}</span>`;
+const tagCb=()=>Object.values(TAGS).map(t=>cb(t.e+' '+t.n)).join('');
+const ciTable=n=>`<table><tr><th style="width:24px">#</th><th>Name</th><th>Email (only if you want trail news)</th><th style="width:62px">News ☐</th><th style="width:58px">Time</th></tr>${Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`;
+const fbSlip=g=>`<div class="slip"><b>Garden:</b> ${g?esc(g):'_______________________________'} &nbsp;&nbsp; <b>How was it?</b> ☆ ☆ ☆ ☆ ☆${ln(2)}<div style="margin-top:4px">${cb('Keep this private from the host (organisers only)')}</div></div>`;
+const returnBox=()=>`<h2>Giving it back</h2><p>Hand it in at the hub (${HUBLINE}), post it, or take a photo of each page and email them. We’ll type it all in. Thank you!</p>`;
+
+function docRegForm(){return sh(`<h1>Join the trail: garden registration</h1>
+ <p>No app needed. Fill this in and hand it to the hub, or just <b>phone or email us</b> and we’ll fill it in with you: ${HUBLINE}</p>
+ ${fl('Garden name (make it wonky!)')}${fl('Your name(s)')}<div class="g2">${fl('Phone or email')}${fl('Suburb or town')}</div>${fl('Street address (only shown to visitors once approved)')}
+ <div class="fl"><span>What kind of garden?</span><br>${tagCb()}</div>
+ <div class="fl"><span>Tell us about it. What makes it wonky?</span>${ln(4)}</div>
+ <div class="fl"><span>What will visitors see? (3–5 things)</span>${ln(2)}</div>
+ <div class="fl"><span>When can people visit?</span><br>${cb('Sat 10–4')}${cb('Sun 10–4')}${cb('Both days')}${cb('By appointment')} ${cb('Other: ________')}</div>
+ <div class="fl"><span>Photos</span><br>${cb('I’ll email or text 3–5 photos')}${cb('Please take photos for me')}${cb('Photos stuck on the back')}</div>
+ <p style="margin-top:8px">${cb('I’m happy for visitors to come on the trail days and for my words and photos to be shown in the app and printed material.')}</p>
+ <p>${cb('Send me hosting book by post')}${cb('I’ll print my own')}${cb('I’ll collect from the hub')}</p>
+ ${fl('Signature / date')}<p class="muted" style="font-size:11px;margin-top:8px">We never share your contact details. Return to: ${HUBLINE}</p>`)}
+
+function docHostBook(g){const nm=g?esc(g.name):'',gn=g?esc(g.name):'';const P=[];
+ P.push(`<div style="text-align:center;padding-top:30mm"><p style="font-size:15px">Hosting book for</p><h1 style="font-size:40px">${nm||'______________________'}</h1><p style="font-size:16px">${g?'Hosted by '+esc(g.host)+' · '+esc(g.suburb):'Host: ______________________'}</p>
+  <p style="margin-top:12mm;font-size:15px">Everything you need to host without the app.<br>Same trail, same jobs, just paper.</p>
+  ${g?`<div style="display:inline-block;border:2px solid #000;padding:10px;margin-top:10mm" data-qr="${esc(qrUrl('g',g.id))}"></div><p class="muted">Have a phone? Scan to see your garden page in the app. Not needed.</p>`:''}
+  <p style="margin-top:12mm">Questions? ${HUBLINE}</p></div>`);
+ P.push(`<h1>How to use this book</h1><ol style="font-size:15px">
+  <li><b>Welcome visitors.</b> Ask each person or group to sign the <b>check-in sheet</b>. Name only is fine. Email is optional, and they tick the box only if they want trail news.</li>
+  <li><b>Count everyone.</b> Use the <b>tally page</b> for every visitor, including children and anyone who doesn’t sign in.</li>
+  <li><b>Hand out feedback slips.</b> Visitors fill one in and pop it in a box or envelope. Slips ticked “private” go in a <b>sealed envelope</b>. Please don’t read those, and give them to us.</li>
+  <li><b>Koha.</b> Put a koha jar out if you like. Count it at the end and write the total on the koha page.</li>
+  <li><b>Tell us things.</b> Anything you need, or want us to know, goes on the <b>organiser feedback page</b>.</li>
+  <li><b>Give the book back.</b> After the trail, hand it in at the hub or post it to us. We’ll enter it all, and nobody needs to retype anything.</li></ol>
+  <h2>Written as clearly as you can</h2><p>We read this by eye (and sometimes with a scanner), so please use <b>capital letters for emails</b> and press firmly.</p>`);
+ P.push(`<h1>Your garden page</h1><p class="muted">This is what guests will read. Fill it in if you’re writing it by hand, and we’ll type it into the app. Or skip it if you’ve already told us.</p>
+  ${fl('Garden name',1)}${fl('One-line teaser',1)}<div class="fl"><span>Your story</span>${ln(5)}</div><div class="fl"><span>What guests will see</span>${ln(3)}</div>${fl('Opening times')}<div class="fl"><span>Kind of garden</span><br>${tagCb()}</div>
+  <p>${cb('Photos sent by email/text')}${cb('Photos attached to this page')}</p>`);
+ P.push(`<h1>Check-in sheet 1</h1><p class="muted">Every visitor signs in. Email only if they want Wonky Gardens Trail news (tick the box).</p>${ciTable(21)}<p style="margin-top:6px"><b>People on this page:</b> ________</p>`);
+ P.push(`<h1>Check-in sheet 2</h1>${ciTable(23)}<p style="margin-top:6px"><b>People on this page:</b> ________</p>`);
+ P.push(`<h1>Visitor tally</h1><p>One mark per person, in groups of five (||||/). Count <b>everyone</b>.</p>
+  <h2>Saturday</h2><div class="big"></div><p><b>Total Saturday:</b> _______</p><h2>Sunday</h2><div class="big"></div><p><b>Total Sunday:</b> _______</p><h2>Other day (by appointment)</h2><div class="big" style="min-height:60px"></div><p style="margin-top:8px"><b>Grand total of visitors:</b> _______</p>`);
+ P.push(`<h1>Guest feedback slips</h1><p class="cut">✂ Cut out, or just hand over the page. Private slips go in the sealed envelope.</p>${[1,2,3,4,5,6].map(()=>fbSlip(gn)).join('')}`);
+ P.push(`<h1>Koha</h1><p>Visitors can give koha for the project. Online, they scan the koha QR; on paper, they pop money in your jar.</p>
+  <div class="g2"><div class="stampbox" style="text-align:center"><b>Online koha</b><br>${g?`<div style="display:inline-block;margin:6px" data-qr="${esc(qrUrl('koha',g.id))}"></div>`:'<br><br>QR goes here<br><br>'}</div><div class="stampbox"><b>Bank transfer</b><br>Account: [bank account]<br>Reference: ${nm||'garden name'}</div></div>
+  <h2>Cash koha counted</h2>${fl('Saturday $')}${fl('Sunday $')}${fl('Total cash koha $')}<p>${cb('Cash handed in with this book')}${cb('Banked into the trail account')}</p><p class="muted" style="font-size:11px">Koha is a gift to the trail; the organisers will confirm how it’s used.</p>`);
+ P.push(`<h1>Tell the organisers</h1><p>Only we read this page (not other hosts).</p><p>${cb('Support needed')}${cb('Something went wrong')}${cb('An idea')}${cb('Thanks!')}</p>${ln(11)}<h2>What went well?</h2>${ln(3)}<h2>What would you change next year?</h2>${ln(3)}`);
+ P.push(`<h1>Checklist before you hand back</h1><p>${cb('Check-in sheets are inside')}</p><p>${cb('Visitor tally totals are written')}</p><p>${cb('Feedback slips are inside, and private slips are in the sealed envelope')}</p><p>${cb('Cash koha counted and written down')}</p><p>${cb('Organiser feedback page filled in')}</p>
+  <div class="fl"><span>Total visitors</span> ________ &nbsp; <span>Cash koha $</span> ________ &nbsp; <span>Slips</span> ________</div>${fl('Your name / phone')}${returnBox()}<h2>For organisers</h2><p>Entered by: ________ &nbsp; Date: ________ &nbsp; ${cb('Scanned')}${cb('Typed in')}</p>`);
+ return P.map(sh).join('')}
+
+function docPassport(){const L=live();return [
+ `<div style="text-align:center;padding-top:20mm"><p style="font-size:15px">Your</p><h1 style="font-size:40px">Wonky Gardens<br>Passport</h1><p style="font-size:16px">Marlborough · ${TRAIL.dates}</p><p style="margin-top:10mm;font-size:15px">Visit wonky gardens. Get a stamp from each host.<br>Collect 5 for a Wonky badge (example reward).</p>
+  <h2 style="margin-top:12mm">How it works</h2><ol style="text-align:left;display:inline-block;font-size:15px"><li>Pick gardens from the next page. Hours are shown.</li><li>At each garden, say hello. The host signs your passport.</li><li>Tick the box and fill in a slip if you like. It helps the hosts.</li><li>Koha helps keep the trail going. Pop some in the jar or see the koha page.</li><li>When you’re done, hand it in at the hub and we’ll add it to the trail count.</li></ol><p style="margin-top:6mm">Name: ________________________</p></div>`,
+ `<h1>Gardens (as of ${new Date().toLocaleDateString('en-NZ',{day:'numeric',month:'long'})})</h1><div class="g2">${L.map(g=>`<div class="stampbox"><b>${esc(g.name)}</b><br><span style="font-size:11px">${esc(g.suburb)} · ${esc(g.hours)}<br>${esc(g.addr)}</span><br>${g.tags.map(t=>TAGS[t].e).join(' ')}<div style="margin-top:6px">${cb('Visited')} Stamp / initials:</div></div>`).join('')}</div>`,
+ `<h1>Feedback slips</h1><p class="cut">Tell the host what you loved. Private slips go straight to the organisers.</p>${[1,2,3,4,5].map(()=>fbSlip('')).join('')}`,
+ `<h1>Stay in touch</h1><p>Want trail news and next year’s dates? Tick the box, we’ll only email about the trail.</p>${fl('Name')}${fl('Email (capital letters please)')}<p>${cb('Yes, keep me posted about the Wonky Gardens Trail')}</p>
+  <h2>Tell the organisers about the trail</h2><p>☆ ☆ ☆ ☆ ☆</p>${ln(4)}
+  <h2>Koha</h2><p>Cash in a host’s jar, or bank transfer: [bank account], ref “Koha”. Koha given on this passport: $ ______ ${cb('In the jar')}${cb('Transferred')}</p>
+  <h2>Know a wonky garden? Nominate it!</h2>${fl('Garden or gardener and suburb')}<div class="fl"><span>Why is it wonky?</span>${ln(2)}</div>${fl('Your name and phone/email')}<p>${cb('You may tell them I nominated them')}</p>${returnBox()}`].map(sh).join('')}
+
+function docNom(){return sh(`<h1>Nominate a wonky garden</h1><p>Know a messy, wild, delicious or clever garden that deserves to be seen? Tell us. We’ll invite the gardener, so nothing happens without their say-so.</p>${fl('Garden or gardener (if you know)')}<div class="g2">${fl('Suburb or town')}${fl('Street / how to find it')}</div><div class="fl"><span>What kind?</span><br>${tagCb()}</div><div class="fl"><span>Why is it wonky?</span>${ln(5)}</div>${fl('Your name')}${fl('Your phone or email')}<p>${cb('You may tell them I nominated them')}</p><p class="muted" style="font-size:11px;margin-top:8px">Hand in at ${HUBLINE}.</p>`)}
+function posterHTML(g,k){const L={checkin:['Check in','Scan to check in, stamp your passport and get trail news.'],feedback:['Feedback','Tell us how we did.'],koha:['Koha','Enjoyed it? Give koha to the trail.']}[k];
+ return `<section class="sheet" style="text-align:center"><div class="shh"><b>Wonky Gardens Trail</b> · Marlborough</div><h1 style="font-size:36px;margin-top:20mm">${esc(g.name)}</h1><h2 style="font-size:26px">${L[0]}</h2><div style="display:inline-block;margin:10mm;padding:10px;border:2px solid #000" data-qr="${esc(qrUrl(k,g.id))}"></div><p style="font-size:18px">${L[1]}</p></section>`}
+function docHTML(d,id){const g=G(id);return d==='reg'?docRegForm():d==='book'?docHostBook(g):d==='pass'?docPassport():d==='nom'?docNom():''}
+const DOCN={reg:'Garden registration form',book:'Hosting book',pass:'Guest passport',nom:'Nomination form'};
+
+/* ============ PAPER: screens ============ */
+const docBtns=(d,id='')=>`<div class="row"><button class="alt grow" data-act="doc" data-doc="${d}" data-id="${id}" data-mode="preview">👀 Preview</button><button class="grow" data-act="doc" data-doc="${d}" data-id="${id}" data-mode="print">🖨️ Print</button></div>`;
+V.guest.paper=()=>`<h1>Prefer paper?</h1><p>No phone, no problem. Everything the app does, you can do on paper.</p>
+ <div class="card tilt"><h2>🎟️ Paper passport</h2><p>Gardens, stamp boxes, feedback slips, mailing list sign-up and koha, all in one booklet. Print your own or pick one up at the hub.</p>${docBtns('pass')}</div>
+ <div class="card"><h2>🌼 Know a wonky garden?</h2><p>Print the nomination form, fill it in and hand it to the hub.</p>${docBtns('nom')}</div>
+ <div class="card"><h2>When you’re done</h2><p>Hand the passport back at the hub (or any host) and we’ll add your visits, feedback and sign-up to the trail. Your details are only used for what you tick.</p><p class="muted">Hub: ${HUBLINE}</p></div>`;
+V.host.paper=()=>`${hostHead()}<h1>Paper option</h1><p>Hosting works fine without the app, from sign-up to feedback.</p>
+ <div class="card tilt"><h2>1. Register your garden</h2><p>Choose whichever suits you:</p><ul style="margin:0;padding-left:20px"><li><b>Phone or email us</b> and we’ll fill it in with you: ${HUBLINE}</li><li><b>Drop into the hub</b> and fill in a form with us</li><li><b>Print the form</b>, fill it in, and hand it in or post it</li></ul>${docBtns('reg')}</div>
+ <div class="card"><h2>2. Your hosting book</h2><p>Check-in sheets, visitor tally, feedback slips, koha page and a page to tell us anything, everything you’d do in the app. We’ll post you one, or print it yourself (${esc(hg().name)}’s book has your garden name on it).</p>${docBtns('book',ui.hostId)}</div>
+ <div class="card"><h2>3. Hand it back</h2><p>After the trail, give the book back to the organisers at the hub or by post. We’ll enter everything, and it’ll show up in the same totals as the app.</p></div>
+ <div class="card"><h2>QR poster, printed</h2><p>Using a mix? Print a QR poster for your gate too.</p><button class="alt" data-act="doc" data-doc="poster" data-id="${ui.hostId}" data-mode="print">🖨️ Check-in poster</button></div>`;
+
+const PTYPES=[['book','📖 Host book'],['pass','🎟️ Passport'],['reg','🌱 Registration'],['nom','🌼 Nomination']];
+V.org.paper=()=>{const T=ui.pType;
+ return `<h1>Paper desk</h1><p class="muted">Print forms and books, then enter what comes back, by hand or from a scan.</p>
+ <div class="card"><h2>Print</h2><div class="row"><button class="alt grow" data-act="doc" data-doc="reg" data-mode="print">Registration form</button><button class="alt grow" data-act="doc" data-doc="pass" data-mode="print">Guest passport</button><button class="alt grow" data-act="doc" data-doc="nom" data-mode="print">Nomination form</button></div>
+  <label class="f">Hosting book for<select id="bookSel"><option value="">Blank (no garden name)</option>${live().map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></label><div class="row"><button class="alt grow" data-act="doc" data-doc="book" data-mode="preview" data-sel="1">Preview book</button><button class="grow" data-act="doc" data-doc="book" data-mode="print" data-sel="1">Print book</button></div></div>
+ <hr class="sep"><h2>Enter returned paper</h2>
+ <div class="filters">${PTYPES.map(([k,l])=>`<button data-act="ptype" data-k="${k}" aria-pressed="${T===k}">${l}</button>`).join('')}</div>
+ <div class="card" id="scanbox">${scanBox()}</div>
+ ${paperForm(T)}`};
+function scanBox(){return `<h3>📷 Scan or photograph the page (optional)</h3><p class="muted">Add a scan, then “Read it for me” to pre-fill the form below. You still check it against the paper before saving.</p>
+ ${ui.scan?`<div class="photos"><div class="ph" style="width:120px;height:120px"><img src="${ui.scan}" alt="Scan"></div></div><button type="button" data-act="aiRead">✨ Read it for me</button>`:''}
+ <label class="btn alt">📎 Add a scan or photo<input type="file" accept="image/*,application/pdf" hidden data-in="scan"></label>
+ <p class="muted">Demo: the reading is simulated with sample text. A live version would send the scan to an AI reader, then you check it, since handwriting gets misread.</p>`}
+function paperForm(T){
+ const stars=`<label class="f">Stars<select name="stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>`;
+ if(T==='reg')return `<form class="card" data-form="paperReg"><h2>Garden registration (paper / phone / email)</h2><label class="f">Came in by<select name="via"><option>Paper form</option><option>Phone call</option><option>Email</option><option>At the hub</option></select></label>
+  <label class="f">Garden name<input name="name" required></label><label class="f">Host name(s)<input name="host" required></label><label class="f">Phone or email<input name="contact"></label>
+  <label class="f">Suburb<select name="suburb">${Object.keys(SUBURB).map(s=>`<option>${s}</option>`).join('')}</select></label><label class="f">Address<input name="addr"></label>
+  <div class="row">${Object.entries(TAGS).map(([k,t])=>`<label class="tick chip ${k}" style="padding:6px 10px"><input type="checkbox" name="tag" value="${k}">${t.e} ${t.n}</label>`).join('')}</div>
+  <label class="f">Description<textarea name="text" required></textarea></label><label class="f">Opening times<input name="hours" value="Sat & Sun 10–4"></label>
+  <label class="tick"><input type="checkbox" name="consent" required><span>Consent box is ticked on the form</span></label><button>Add to the queue</button></form>`;
+ if(T==='nom')return `<form class="card" data-form="paperNom"><h2>Nomination (paper)</h2><label class="f">Garden or gardener<input name="name" required></label><label class="f">Suburb<select name="suburb">${Object.keys(SUBURB).map(s=>`<option>${s}</option>`).join('')}</select></label><label class="f">Why is it wonky?<textarea name="text" required></textarea></label><label class="f">Nominated by<input name="by" required></label><label class="f">Contact<input name="contact"></label><label class="tick"><input type="checkbox" name="tell"><span>OK to say who nominated them</span></label><button>Add nomination</button></form>`;
+ if(T==='pass')return `<form class="card" data-form="paperPass"><h2>Returned guest passport</h2><label class="f">Name<input name="name" required></label><label class="f">Email<input name="email" type="email"></label><label class="tick"><input type="checkbox" name="mailing"><span>Mailing list box is ticked</span></label>
+  <div><b style="font-size:14px">Gardens stamped</b>${live().map(g=>`<label class="tick"><input type="checkbox" name="stamp" value="${g.id}"><span>${esc(g.name)}</span></label>`).join('')}</div>
+  <label class="f">Comments about the trail<textarea name="text"></textarea></label>${stars}<label class="f">Koha given ($)<input name="koha" type="number" min="0" value="0"></label><button>Save passport</button></form>`;
+ return `<form class="card" data-form="paperBook"><h2>Returned hosting book</h2><label class="f">Garden<select name="gid">${live().map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></label>
+  <label class="f">Total visitors (from the tally page)<input name="visitors" type="number" min="0" value="0"></label>
+  <label class="f">Signed-in visitors, one per line: <i>name, email, y/n for news</i><textarea name="rows" placeholder="Ola Smith, ola@example.com, y"></textarea></label>
+  <label class="f">Feedback slips, one per line: <i>stars | comment</i> (add “| p” if private)<textarea name="fb" placeholder="5 | Loved the compost heaps"></textarea></label>
+  <label class="f">Cash koha counted ($)<input name="cash" type="number" min="0" value="0"></label><label class="f">Page “Tell the organisers”<textarea name="note"></textarea></label><button>Save book</button></form>`}
+const AIS={reg:{via:'Paper form',name:'Fran’s Fernery',host:'Fran Tait',contact:'fran@example.com',addr:'6 Fern Gully Rd',text:'A shady fern garden with a wonky fence made of old oars. Edible ferns and a tiny pond.',hours:'Sat 10–2',consent:true,tag:['F','W'],suburb:'Picton'},
+ nom:{name:'The Boomerang Potato Patch',suburb:'Picton',text:'Fifty years of potatoes in a boomerang-shaped bed.',by:'Rob',contact:'021 555 0142',tell:false},
+ pass:{name:'Hemi W.',email:'hemi@example.com',mailing:true,stamp:['g1','g3','g5','g8'],text:'Brilliant weekend. More Picton gardens next year please.',stars:'5',koha:'10'},
+ book:{visitors:'23',rows:'Ola Smith, ola@example.com, y\nJim Pratt, , n\nPriya Nair, priya@example.com, y',fb:'5 | Loved the bathtub tomatoes\n4 | Hard to park, great tea\n3 | Too many steps for my mum | p',cash:'35',note:'Need two more QR posters and a bigger sign for the road.'}};
+function aiFill(T){const f=$('form[data-form^=paper]');const d=AIS[T];Object.entries(d).forEach(([k,v])=>{const els=[...f.elements].filter(e=>e.name===k);els.forEach(e=>{if(e.type==='checkbox')e.checked=Array.isArray(v)?v.includes(e.value):!!v;else e.value=Array.isArray(v)?v[0]:v})});f.classList.add('ai')}
+
+/* ============ render ============ */
+let map;
+function render(){
+  $('#roles').innerHTML='<small>Demo view: switch side to see the app as each person</small>'+[['guest','🧺 Guest'],['host','🏡 Host'],['org','📋 Organiser']].map(([k,l])=>`<button data-act="role" data-r="${k}" aria-pressed="${ui.role===k}">${l}</button>`).join('');
+  $('#screen').innerHTML=(V[ui.role][ui.tab]||V[ui.role][NAVS[ui.role][0][0]])();
+  $('#nav').innerHTML=NAVS[ui.role].map(([k,i,l])=>`<button data-act="tab" data-t="${k}" ${ui.tab===k&&!ui.detail?'aria-current="page"':''}><span class="i">${i}</span>${l}</button>`).join('');
+  drawQR();
+  if(map){map.remove();map=null}
+  if($('#map'))initMap();
+}
+function initMap(){
+  if(!window.L){$('#map').innerHTML='<p class="card">The map needs an internet connection in this demo.</p>';return}
+  map=L.map('map',{scrollWheelZoom:false}).setView([-41.45,173.9],9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18}).addTo(map);
+  const pts=[];
+  live().filter(g=>(!ui.filter.size||[...ui.filter].some(t=>g.tags.includes(t)))&&(!ui.open||g.openNow)).forEach(g=>{
+    const t=TAGS[g.tags[0]];pts.push([g.lat,g.lng]);
+    L.marker([g.lat,g.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${t.c}"><span>${mine(g.id)?'✔':t.e}</span></div>`,iconSize:[34,34],iconAnchor:[17,34]})}).addTo(map)
+     .bindPopup(`<b>${esc(g.name)}</b><br>${esc(g.suburb)} · ${esc(g.hours)}<br><button data-act="open" data-id="${g.id}">See garden</button>`);
+  });
+  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+  setTimeout(()=>map&&map.invalidateSize(),100);
+}
+
+/* ============ check-in & feedback dialogs ============ */
+function checkinDlg(id){const g=G(id);modal(`<h2>Check in at ${esc(g.name)}</h2><p class="muted">At the real thing you’d scan the QR at the gate (or ask your host). Here, just tap the button.</p>
+ <form data-form="checkin" data-id="${id}" style="display:flex;flex-direction:column;gap:10px"><label class="f">Your name<input name="name" required value="${esc(db.me.name)}"></label><label class="f">Email (optional)<input name="email" type="email" value="${esc(db.me.email)}"></label>
+ <label class="tick"><input type="checkbox" name="mailing" ${db.me.mailing?'checked':''}><span>Sign me up for Wonky Gardens Trail news</span></label><button class="green">📍 Check in</button><button type="button" class="link" data-act="close">Cancel</button></form>`)}
+function fbDlg(id){const g=G(id);ui.stars=0;modal(`<h2>How was ${esc(g.name)}?</h2><form data-form="gfb" data-id="${id}" style="display:flex;flex-direction:column;gap:10px">
+ <div class="stars" data-stars>${[1,2,3,4,5].map(n=>`<button type="button" data-act="star" data-n="${n}" aria-label="${n} stars">★</button>`).join('')}</div>
+ <label class="f">Your name<input name="name" value="${esc(db.me.name)}"></label><textarea name="text" required placeholder="What did you love?"></textarea>
+ <label class="tick"><input type="checkbox" name="share" checked><span>Share my comment with the host (the organisers always see it)</span></label><button>Send</button><button type="button" class="link" data-act="close">Cancel</button></form>`)}
+
+/* ============ events ============ */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,a=d.act;
+  if(a==='role')return setRole(d.r);
+  if(a==='tab'){ui.tab=d.t;ui.detail=null;ui.photos=[];render();scrollTo(0,0);return}
+  if(a==='open'){ui.role='guest';ui.tab='gardens';ui.detail=d.id;closeModal();render();scrollTo(0,0);return}
+  if(a==='back'){ui.detail=null;render();return}
+  if(a==='filter'){ui.filter.has(d.k)?ui.filter.delete(d.k):ui.filter.add(d.k);return render()}
+  if(a==='openNow'){ui.open=!ui.open;return render()}
+  if(a==='view'){ui.view=d.v;return render()}
+  if(a==='checkin')return checkinDlg(d.id);
+  if(a==='gfb'){if(!mine(d.id)){toast('Check in first, then leave feedback');return checkinDlg(d.id)}return fbDlg(d.id)}
+  if(a==='close')return closeModal();
+  if(a==='star'){const n=+d.n;ui.stars=n;$$('[data-stars] button',b.closest('form')||document).forEach((x,i)=>x.classList.toggle('on',i<n));return}
+  if(a==='kohaFor'){ui.kohaFor=d.id;ui.tab='koha';ui.detail=null;render();scrollTo(0,0);return}
+  if(a==='amt'){$('#amt').value=d.n;return}
+  if(a==='joinMode'){ui.join=d.m;ui.photos=[];return render()}
+  if(a==='rmPhoto'){ui.photos.splice(+d.i,1);$('#pstrip').innerHTML=photoStrip(ui.photos,'rmPhoto');return}
+  if(a==='hostRmPhoto'){hg().photos.splice(+d.i,1);save();return render()}
+  if(a==='toggleOpen'){hg().openNow=!hg().openNow;save();return render()}
+  if(a==='rmCheckin'){db.checkins=db.checkins.filter(c=>c.id!==d.id);save();return render()}
+  if(a==='shareTab'){ui.share=d.k;return render()}
+  if(a==='copy'){navigator.clipboard?.writeText(d.t);return toast('Link copied')}
+  if(a==='print')return printHTML(posterHTML(hg(),ui.share));
+  if(a==='doc'){let id=d.id;if(d.sel)id=$('#bookSel').value;const html=d.doc==='poster'?posterHTML(G(id),'checkin'):docHTML(d.doc,id);
+    if(d.mode==='print')return printHTML(html);
+    modal(`<div class="row between"><h2>${DOCN[d.doc]}</h2><button class="link" data-act="close">Close</button></div><div class="pv" id="pvbox">${html}</div><button data-act="doc" data-doc="${d.doc}" data-id="${id}" data-mode="print">🖨️ Print (or save as PDF)</button>`,true);drawQR();return}
+  if(a==='ptype'){ui.pType=d.k;return render()}
+  if(a==='aiRead'){b.disabled=true;b.textContent='Reading…';setTimeout(()=>{aiFill(ui.pType);b.disabled=false;b.textContent='✨ Read it for me';toast('Filled in from the scan. Check it against the paper!')},1200);return}
+  if(a==='previewG'){ui.detail=ui.hostId;ui.role='guest';ui.tab='gardens';render();scrollTo(0,0);toast('Previewing as a guest. Use the Host switch to return');return}
+  if(a==='approve'){const g=G(d.id);g.status='live';const s=SUBURB[g.suburb]||SUBURB.Blenheim;g.lat=s[0]+(Math.random()-.5)*.02;g.lng=s[1]+(Math.random()-.5)*.02;save();render();return toast('Published to the trail')}
+  if(a==='decline'){G(d.id).status='declined';save();return render()}
+  if(a==='nomDone'){db.nominations.find(n=>n.id===d.id).status='closed';save();return render()}
+  if(a==='invite'){const n=db.nominations.find(x=>x.id===d.id);
+    const t=`Kia ora,\n\nSomeone ${n.tell?`(${n.by}) `:''}has nominated your garden for the Wonky Gardens Trail in Marlborough, with these words:\n\n“${n.why}”\n\nWe’d love to include you. It’s free, and you choose when to open. You can join here: ${location.href.split('#')[0]}\n\nNgā mihi,\nThe Wonky Gardens Trail team`;
+    modal(`<h2>Invite ${esc(n.garden)}</h2><p class="muted">The app never sends messages. Copy this and send it yourself.</p><div class="emailbox">${esc(t)}</div><div class="row"><button class="grow" data-act="copy" data-t="${esc(t)}">Copy message</button><button class="alt grow" data-act="inviteSent" data-id="${n.id}">Mark as invited</button></div>`);return}
+  if(a==='inviteSent'){db.nominations.find(n=>n.id===d.id).status='invited';save();closeModal();return render()}
+  if(a==='toggleLive'){const g=G(d.id);g.status=g.status==='live'?'hidden':'live';save();return render()}
+  if(a==='shareFb'){const f=db.feedback.find(x=>x.id===d.id);f.shared=!f.shared;save();return render()}
+  if(a==='exp'){if(d.k==='mail')csv('mailing-list.csv',[['Email','Name','Source','Date'],...db.mailing.map(m=>[m.email,m.name,m.src,new Date(m.t).toISOString()])]);
+    if(d.k==='check')csv('checkins.csv',[['Garden','Guest','By','Time'],...db.checkins.map(c=>[G(c.gid)?.name,c.name,c.by,new Date(c.t).toISOString()])]);
+    if(d.k==='koha')csv('koha.csv',[['Amount','Name','For','Time'],...db.koha.map(k=>[k.amt,k.name,k.gid?G(k.gid)?.name:'Whole trail',new Date(k.t).toISOString()])])}
+});
+document.addEventListener('input',async e=>{const t=e.target,k=t.dataset.in;if(!k)return;
+  if(k==='q'){ui.q=t.value;const pos=t.selectionStart;render();const i=$('[data-in=q]');i.focus();i.setSelectionRange(pos,pos)}
+  if(k==='hostId'){ui.hostId=t.value;render()}
+  if(k==='photos'){for(const f of t.files){const p=await resize(f);if(p)ui.photos.push(p)}$('#pstrip').innerHTML=photoStrip(ui.photos,'rmPhoto');t.value=''}
+  if(k==='scan'){const f=t.files[0];if(!f)return;if(f.type.startsWith('image/'))ui.scan=await resize(f,700);else ui.scan='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#eee"/><text x="60" y="66" text-anchor="middle" font-size="22">PDF</text></svg>');$('#scanbox').innerHTML=scanBox();return}
+  if(k==='hostPhotos'){for(const f of t.files){const p=await resize(f);if(p)hg().photos.push(p)}save();render()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form;if(!k)return;const d=new FormData(f),now=Date.now();
+  if(k==='checkin'){const id=f.dataset.id,g=G(id),name=d.get('name').trim(),email=(d.get('email')||'').trim();
+    db.me={name,email,mailing:!!d.get('mailing')};db.checkins.push({id:uid('c'),gid:id,name,email,t:now,by:'guest',me:true});
+    if(d.get('mailing')&&email&&!db.mailing.some(m=>m.email===email))db.mailing.push({email,name,src:'Check-in at '+g.name,t:now});
+    save();modal(`<h2>🎉 Stamped!</h2><p>You’re checked in at <b>${esc(g.name)}</b>. Enjoy the wander.</p><button data-act="gfb" data-id="${id}">⭐ Leave feedback</button><button class="alt" data-act="kohaFor" data-id="${id}">💛 Give koha</button><button class="link" data-act="close">Close</button>`);setTimeout(render,0);return}
+  if(k==='gfb'){const id=f.dataset.id;db.feedback.push({id:uid('f'),kind:'garden',gid:id,stars:ui.stars||5,text:d.get('text'),name:d.get('name')||'Anonymous',shared:!!d.get('share'),t:now});save();closeModal();toast('Thanks! Your feedback has been sent');return render()}
+  if(k==='trailfb'){db.feedback.push({id:uid('f'),kind:'trail',stars:ui.stars||5,text:d.get('text'),name:db.me.name||'A guest',shared:false,t:now});ui.stars=0;save();toast('Thanks, the organisers will read this');return render()}
+  if(k==='me'){db.me={name:d.get('name'),email:d.get('email'),mailing:!!d.get('mailing')};save();return toast('Saved')}
+  if(k==='koha'){const amt=+d.get('amt'),gid=d.get('gid')||undefined;db.koha.push({id:uid('k'),amt,name:d.get('name')||'Anonymous',gid,t:now});save();modal(`<h2>💛 Thank you!</h2><p>$${amt} added to the trail. (Demo: no money moved.)</p><button data-act="close">Close</button>`);return render()}
+  if(k==='mail'){db.mailing.push({email:d.get('email'),name:db.me.name,src:'Koha page',t:now});save();toast('You’re on the list. Ka pai!');return f.reset()}
+  if(k==='own'||k==='nom'){const tags=d.getAll('tag');if(!tags.length)tags.push('F');
+    if(k==='own'){const g={id:uid('g'),name:d.get('name'),host:d.get('host'),suburb:d.get('suburb'),addr:d.get('addr')||'',lat:0,lng:0,tags,blurb:d.get('text').slice(0,90),story:d.get('text'),see:[],hours:d.get('hours'),openNow:false,status:'pending',photos:ui.photos.slice(0,4),contact:d.get('contact')};db.gardens.push(g)}
+    else db.nominations.push({id:uid('n'),garden:d.get('name'),suburb:d.get('suburb'),why:d.get('text'),by:d.get('by'),contact:d.get('contact'),tell:!!d.get('tell'),status:'new',t:now,tags});
+    ui.photos=[];save();modal(`<h2>${k==='own'?'🌱 Garden submitted!':'🌼 Nomination sent!'}</h2><p>Thank you! ${k==='own'?'The organisers will take a look and get in touch.':'We’ll invite them to join and let you know if they do.'}</p><p class="muted">Tip: switch to <b>Organiser</b> at the top to see it land in the queue.</p><button data-act="close">Close</button>`);return render()}
+  if(k==='paperReg'){const tags=d.getAll('tag');db.gardens.push({id:uid('g'),name:d.get('name'),host:d.get('host'),suburb:d.get('suburb'),addr:d.get('addr')||'',lat:0,lng:0,tags:tags.length?tags:['F'],blurb:d.get('text').slice(0,90),story:d.get('text'),see:[],hours:d.get('hours'),openNow:false,status:'pending',photos:[],contact:d.get('contact'),via:d.get('via')});ui.scan=null;save();toast('Added to the Queue for review');return render()}
+  if(k==='paperNom'){db.nominations.push({id:uid('n'),garden:d.get('name'),suburb:d.get('suburb'),why:d.get('text'),by:d.get('by'),contact:d.get('contact'),tell:!!d.get('tell'),status:'new',t:now,tags:['W']});ui.scan=null;save();toast('Nomination added to the Queue');return render()}
+  if(k==='paperPass'){const name=d.get('name').trim(),email=(d.get('email')||'').trim();d.getAll('stamp').forEach(id=>db.checkins.push({id:uid('c'),gid:id,name,email,t:now,by:'paper'}));
+    if(d.get('mailing')&&email&&!db.mailing.some(m=>m.email===email))db.mailing.push({email,name,src:'Paper passport',t:now});
+    if(d.get('text'))db.feedback.push({id:uid('f'),kind:'trail',stars:+d.get('stars'),text:d.get('text'),name,shared:false,t:now,paper:true});
+    if(+d.get('koha')>0)db.koha.push({id:uid('k'),amt:+d.get('koha'),name:name+' (paper)',t:now});
+    ui.scan=null;save();toast('Passport entered: '+d.getAll('stamp').length+' stamps');return render()}
+  if(k==='paperBook'){const gid=d.get('gid');let n=0,m=0,fbn=0;
+    (d.get('rows')||'').split('\n').map(s=>s.trim()).filter(Boolean).forEach(r=>{const[p,e='',y='']=r.split(',').map(x=>x.trim());db.checkins.push({id:uid('c'),gid,name:p,email:e,t:now,by:'paper'});n++;if(/^y/i.test(y)&&e&&!db.mailing.some(x=>x.email===e)){db.mailing.push({email:e,name:p,src:'Paper book at '+G(gid).name,t:now});m++}});
+    const signed=n,total=+d.get('visitors')||0;if(total>signed)db.walkins.push({id:uid('w'),gid,n:total-signed,t:now});
+    (d.get('fb')||'').split('\n').map(s=>s.trim()).filter(Boolean).forEach(r=>{const[s,tx='',p='']=r.split('|').map(x=>x.trim());db.feedback.push({id:uid('f'),kind:'garden',gid,stars:Math.min(5,Math.max(1,+s||5)),text:tx,name:'Paper slip',shared:!/^p/i.test(p),t:now,paper:true});fbn++});
+    if(+d.get('cash')>0)db.koha.push({id:uid('k'),amt:+d.get('cash'),name:'Cash koha (paper book)',gid,t:now});
+    if(d.get('note'))db.feedback.push({id:uid('f'),kind:'host',gid,text:d.get('note'),name:G(gid).host,category:'From paper book',t:now,paper:true});
+    ui.scan=null;save();toast(`Book entered: ${n} named, ${Math.max(0,total-signed)} unnamed, ${fbn} slips, ${m} sign-ups`);return render()}
+  if(k==='hostCheckin'){const name=d.get('name').trim(),email=(d.get('email')||'').trim();db.checkins.push({id:uid('c'),gid:ui.hostId,name,email,t:now,by:'host'});if(d.get('mailing')&&email)db.mailing.push({email,name,src:'Host check-in at '+hg().name,t:now});save();toast(name+' checked in');return render()}
+  if(k==='hostSave'){const g=hg();g.name=d.get('name');g.blurb=d.get('blurb');g.story=d.get('story');g.see=d.get('see').split('\n').map(s=>s.trim()).filter(Boolean);g.hours=d.get('hours');const t=d.getAll('tag');g.tags=t.length?t:g.tags;save();toast('Saved. Guests see the update now.');return render()}
+  if(k==='hostfb'){db.feedback.push({id:uid('f'),kind:'host',gid:ui.hostId,text:d.get('text'),category:d.get('category'),name:hg().host,t:now});save();toast('Sent to the organisers');return f.reset()}
+});
+/* QR / deep links: #/checkin/g1, #/feedback/g1, #/koha/g1, #/g/g1 */
+function route(){const m=location.hash.match(/^#\/(checkin|feedback|koha|g)\/(\w+)/);if(!m||!G(m[2]))return;
+  ui.role='guest';ui.tab='gardens';ui.detail=m[2];render();
+  if(m[1]==='checkin')checkinDlg(m[2]);if(m[1]==='feedback')fbDlg(m[2]);if(m[1]==='koha'){ui.kohaFor=m[2];ui.tab='koha';ui.detail=null;render()}}
+addEventListener('hashchange',route);
+render();route();
+/* reset demo: add ?reset to the address */
+if(location.search.includes('reset')){localStorage.removeItem(KEY);location.search='';}
+</script>
+</body>
+</html>
