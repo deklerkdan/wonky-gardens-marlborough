@@ -183,7 +183,7 @@ const pic=(g,i=0)=>g.photos&&g.photos[i]?`<img src="${g.photos[i]}" alt="">`:art
 function resize(file,max=900){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=fr.result};fr.readAsDataURL(file)})}
 
 /* ============ data ============ */
-const KEY='wonky-demo-v2';
+const KEY='wonky-demo-v3';
 function seed(){
   const now=Date.now(),H=36e5;
   const G=(id,name,host,suburb,addr,tags,blurb,story,see,hours,openNow=false,status='live')=>({id,name,host,suburb,addr,lat:SUBURB[suburb][0]+(Math.random()-.5)*.02,lng:SUBURB[suburb][1]+(Math.random()-.5)*.02,tags,blurb,story,see,hours,openNow,status,photos:[]});
@@ -205,6 +205,7 @@ function seed(){
   gardens.filter(g=>g.status==='live').forEach((g,gi)=>{const n=[14,9,12,5,11,7,8,10,4,6][gi];for(let k=0;k<n;k++)checkins.push({id:uid('c'),gid:g.id,name:names[(k+gi)%names.length],email:'',t:now-(k*2+gi)*H*1.3,by:k%4?'guest':'host'})});
   checkins.push({id:uid('c'),gid:'g3',name:'You (demo guest)',email:'',t:now-26*H,by:'guest',me:true},{id:uid('c'),gid:'g5',name:'You (demo guest)',email:'',t:now-22*H,by:'guest',me:true});
   gardens.forEach(g=>{if(/^g[1-9]$/.test(g.id))g.photos=['photos/'+g.id+'.jpg']});
+  const PORT={g1:5,g2:1,g3:6,g4:3,g5:8,g6:2,g7:7,g8:4,g9:9};gardens.forEach(g=>{if(PORT[g.id])g.portrait='photos/h'+PORT[g.id]+'.jpg'});
   return {gardens,checkins,
     nominations:[
      {id:'n1',garden:'The very green house on Dillons Point Rd',suburb:'Blenheim',why:'Every inch is edible, including the verge. The owner leaves boxes of lemons out for people.',by:'Nina',contact:'nina@example.com',tell:true,status:'new',t:now-30*H,tags:['F']},
